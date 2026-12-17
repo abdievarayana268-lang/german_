@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Schildkröten-Ozean: German A1–A2 Learning Game</title>
+    <style>
+        :root {
+            --deep-sea: #023e8a;
+            --ocean-blue: #0077b6;
+            --aqua: #00b4d8;
+            --light-aqua: #90e0ef;
+            --foam: #caf0f8;
+            --sand: #f4e285;
+            --turtle-green: #2a9d8f;
+            --coral: #e76f51;
+            --white: #ffffff;
+            --text-dark: #03045e;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(180deg, #0077b6 0%, #023e8a 60%, #03045e 100%);
+            color: var(--white);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Background animated bubbles */
+        .bubble {
+            position: fixed;
+            bottom: -50px;
+            background: rgba(202, 240, 248, 0.25);
+            border-radius: 50%;
+            animation: rise linear infinite;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        @keyframes rise {
+            0% { transform: translateY(0) translateX(0); opacity: 0.6; }
+            50% { transform: translateY(-50vh) translateX(20px); opacity: 0.4; }
+            100% { transform: translateY(-110vh) translateX(-20px); opacity: 0; }
+        }
+
+        .container {
+            position: relative;
+            z-index: 1;
+            width: 92%;
+            max-width: 720px;
+            background: rgba(255, 255, 255, 0.12);
+            backdrop-filter: blur(12px);
+            border: 2px solid rgba(144, 224, 239, 0.4);
+            border-radius: 24px;
+            padding: 28px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+            text-align: center;
+        }
+
+        header {
+            margin-bottom: 18px;
+        }
+
+        .turtle-mascot {
+            font-size: 3.5rem;
+            display: inline-block;
+            animation: swim 3s ease-in-out infinite;
+        }
+
+        @keyframes swim {
+            0%, 100% { transform: translateY(0) rotate(-3deg); }
+            50% { transform: translateY(-10px) rotate(3deg); }
+        }
+
+        h1 {
+            font-size: 1.9rem;
+            color: var(--foam);
+            text-shadow: 0 2px 6px rgba(0,0,0,0.3);
+        }
+
+        .subtitle {
+            font-size: 0.95rem;
+            color: var(--light-aqua);
+            margin-top: 4px;
+        }
+
+        /* Progress Bar / Sea Track */
+        .ocean-track {
+            position: relative;
+            height: 46px;
+            background: rgba(3, 4, 94, 0.45);
+            border-radius: 25px;
+            margin: 18px 0;
+            border: 2px solid rgba(144, 224, 239, 0.3);
+            display: flex;
+            align-items: center;
+            padding: 0 12px;
+        }
+
+        .track-fill {
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 0%;
+            background: linear-gradient(90deg, var(--turtle-green), var(--aqua));
+            border-radius: 25px;
+            transition: width 0.5s ease;
+            z-index: 1;
+        }
+
+        .swimming-turtle {
+            position: absolute;
+            left: 2%;
+            font-size: 1.9rem;
+            z-index: 2;
+            transition: left 0.5s ease;
+            transform: scaleX(-1);
+        }
+
+        .island-goal {
+            position: absolute;
+            right: 10px;
+            font-size: 1.8rem;
+            z-index: 2;
+        }
+
+        /* Stats Bar */
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            background: rgba(3, 4, 94, 0.35);
+            border-radius: 14px;
+            padding: 10px;
+            margin-bottom: 20px;
+            font-size: 0.95rem;
+            font-weight: bold;
+        }
+
+        .stats span {
+            color: var(--sand);
+        }
+
+        /* Buttons & Screens */
+        .screen {
+            display: none;
+        }
+
+        .screen.active {
+            display: block;
+            animation: fadeIn 0.35s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .level-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 14px;
+            margin: 20px 0;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, var(--aqua), var(--ocean-blue));
+            color: var(--white);
+            border: none;
+            padding: 14px 20px;
+            border-radius: 16px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.15s, box-shadow 0.15s, background 0.2s;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+        }
+
+        .btn:active {
+            transform: translateY(1px);
+        }
+
+        .btn-a1 { background: linear-gradient(135deg, #2a9d8f, #1d7066); }
+        .btn-a2 { background: linear-gradient(135deg, #e76f51, #c44536); }
+        .btn-mix { background: linear-gradient(135deg, #f4a261, #e76f51); }
+
+        .btn-small {
+            padding: 8px 14px;
+            font-size: 0.85rem;
+            background: rgba(255, 255, 255, 0.18);
+            border: 1px solid rgba(255,255,255,0.35);
+            margin-top: 12px;
+        }
+
+        /* Question Card */
+        .question-box {
+            background: rgba(255, 255, 255, 0.92);
+            color: var(--text-dark);
+            border-radius: 20px;
+            padding: 24px 18px;
+            margin-bottom: 18px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.78rem;
+            font-weight: bold;
+            color: white;
+            margin-bottom: 10px;
+        }
+
+        .badge-a1 { background: var(--turtle-green); }
+        .badge-a2 { background: var(--coral); }
+
+        .question-text {
+            font-size: 1.4rem;
+            font-weight: 700;
+            margin: 8px 0;
+        }
+
+        .hint-text {
+            font-size: 0.9rem;
+            color: #457b9d;
+            font-style: italic;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        @media (max-width: 500px) {
+            .options-grid { grid-template-columns: 1fr; }
+        }
+
+        .option-btn {
+            background: rgba(255, 255, 255, 0.16);
+            border: 2px solid rgba(202, 240, 248, 0.5);
+            color: white;
+            padding: 14px;
+            border-radius: 14px;
+            font-size: 1.05rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            background: rgba(144, 224, 239, 0.35);
+            transform: scale(1.02);
+        }
+
+        .option-btn.correct {
+            background: #2a9d8f !important;
+            border-color: #90e0ef !important;
+        }
+
+        .option-btn.wrong {
+            background: #e76f51 !important;
+            border-color: #ffd166 !important;
+        }
+
+        .feedback {
+            margin-top: 14px;
+            min-height: 28px;
+            font-size: 1.05rem;
+            font-weight: bold;
+            color: var(--sand);
+        }
+
+        /* Prompt Copy Section */
+        .prompt-box {
+            margin-top: 22px;
+            text-align: left;
+            background: rgba(3, 4, 94, 0.55);
+            border-radius: 14px;
+            padding: 14px;
+            border: 1px solid rgba(144, 224, 239, 0.3);
+        }
+
+        .prompt-box h3 {
+            font-size: 0.95rem;
+            color: var(--light-aqua);
+            margin-bottom: 6px;
+        }
+
+        .prompt-text {
+            font-size: 0.85rem;
+            color: var(--foam);
+            line-height: 1.45;
+            user-select: all;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <div class="turtle-mascot">🐢</div>
+            <h1>Schildkröten-Ozean</h1>
+            <p class="subtitle">Swim with sea turtles while learning German (A1–A2)!</p>
+        </header>
+
+        <!-- Start Screen -->
+        <div id="start-screen" class="screen active">
+            <p style="margin-bottom: 14px; line-height: 1.5;">
+                Help <strong>Tobi the Sea Turtle</strong> reach Turtle Island! Answer German vocabulary, articles (<em>der/die/das</em>), and sentence questions correctly to swim forward.
+            </p>
+            <div class="level-grid">
+                <button class="btn btn-a1" onclick="startGame('A1')">🌊 Level A1<br><small>Beginner</small></button>
+                <button class="btn btn-a2" onclick="startGame('A2')">🪸 Level A2<br><small>Elementary</small></button>
+                <button class="btn btn-mix" onclick="startGame('MIX')">🐢 A1–A2 Mix<br><small>Full Voyage</small></button>
+            </div>
+
+            <div class="prompt-box">
+                <h3>📋 Copyable Prompt (for expanding this game):</h3>
+                <p class="prompt-text" id="copy-prompt">Create a single-file HTML + JavaScript game designed to help beginners learn German covering levels A1 to A2. Give it an engaging nautical theme featuring sea turtles (where a turtle swims toward Turtle Island as the player answers correctly). Include vocabulary, der/die/das articles, verb conjugations, progress tracking, score, streak bonuses, instant feedback, and a level selector (A1, A2, or Mix).</p>
+                <button class="btn btn-small" onclick="copyPrompt()">Copy Prompt</button>
+            </div>
+        </div>
+
+        <!-- Game Screen -->
+        <div id="game-screen" class="screen">
+            <div class="stats">
+                <div>⭐ Score: <span id="score">0</span></div>
+                <div>🔥 Streak: <span id="streak">0</span></div>
+                <div>🐚 Q: <span id="q-progress">1/10</span></div>
+            </div>
+
+            <div class="ocean-track">
+                <div class="track-fill" id="track-fill"></div>
+                <div class="swimming-turtle" id="swimming-turtle">🐢</div>
+                <div class="island-goal">🏝️</div>
+            </div>
+
+            <div class="question-box">
+                <span class="badge" id="level-badge">A1</span>
+                <div class="question-text" id="question-text">Loading...</div>
+                <div class="hint-text" id="hint-text"></div>
+            </div>
+
+            <div class="options-grid" id="options-grid"></div>
+            <div class="feedback" id="feedback"></div>
+
+            <button class="btn btn-small" onclick="showScreen('start-screen')">← Back to Harbor</button>
+        </div>
+
+        <!-- Result Screen -->
+        <div id="result-screen" class="screen">
+            <div style="font-size: 4rem; margin-bottom: 10px;">🏝️🐢</div>
+            <h2 id="result-title">Turtle Island Reached!</h2>
+            <p id="result-stats" style="margin: 14px 0; font-size: 1.15rem;"></p>
+            <div class="level-grid">
+                <button class="btn btn-a1" onclick="startGame(currentMode)">🔄 Swim Again</button>
+                <button class="btn" onclick="showScreen('start-screen')">🏠 Choose Level</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Create floating ocean bubbles
+        for (let i = 0; i < 18; i++) {
+            const bubble = document.createElement('div');
+            bubble.className = 'bubble';
+            const size = Math.random() * 28 + 10 + 'px';
+            bubble.style.width = size;
+            bubble.style.height = size;
+            bubble.style.left = Math.random() * 100 + 'vw';
+            bubble.style.animationDuration = (Math.random() * 10 + 7) + 's';
+            bubble.style.animationDelay = (Math.random() * 5) + 's';
+            document.body.appendChild(bubble);
+        }
+
+        // German A1 & A2 Question Bank
+        const questions = [
+            // A1 Questions
+            { level: 'A1', q: 'What does "die Schildkröte" mean?', hint: 'Hint: Our nautical mascot!', options: ['Sea turtle', 'Dolphin', 'Jellyfish', 'Shark'], answer: 'Sea turtle' },
+            { level: 'A1', q: 'Choose the correct article: ___ Wasser ist kalt.', hint: 'Neutral noun (water)', options: ['der', 'die', 'das', 'den'], answer: 'das' },
+            { level: 'A1', q: 'How do you say "Good morning" in German?', hint: 'Morning greeting', options: ['Gute Nacht', 'Guten Morgen', 'Auf Wiedersehen', 'Guten Abend'], answer: 'Guten Morgen' },
+            { level: 'A1', q: 'Complete the sentence: Ich ___ gern im Meer.', hint: 'Verb: schwimmen (ich-form)', options: ['schwimme', 'schwimmst', 'schwimmt', 'schwimmen'], answer: 'schwimme' },
+            { level: 'A1', q: 'What is "das Boot" in English?', hint: 'Something that sails', options: ['The beach', 'The boat', 'The wave', 'The fish'], answer: 'The boat' },
+            { level: 'A1', q: 'Choose the correct article: ___ Fisch ist blau.', hint: 'Masculine noun (fish)', options: ['der', 'die', 'das', 'eine'], answer: 'der' },
+            { level: 'A1', q: 'What does "Danke schön!" mean?', hint: 'Polite expression', options: ['Excuse me', 'Thank you very much!', 'See you soon', 'You are welcome'], answer: 'Thank you very much!' },
+            { level: 'A1', q: 'Complete: Woher ___ du?', hint: 'Asking where someone is from', options: ['komme', 'kommst', 'kommt', 'kommen'], answer: 'kommst' },
+
+            // A2 Questions
+            { level: 'A2', q: 'Choose the past tense (Perfekt): Gestern ___ ich geschwommen.', hint: 'Motion verbs use "sein" in Perfekt', options: ['habe', 'bin', 'war', 'hatte'], answer: 'bin' },
+            { level: 'A2', q: 'Which word means "because" and sends the verb to the end?', hint: 'Subordinating conjunction', options: ['aber', 'und', 'weil', 'oder'], answer: 'weil' },
+            { level: 'A2', q: 'Complete the dative sentence: Ich helfe ___ Schildkröte.', hint: '"helfen" takes Dative (die -> ?)', options: ['der', 'die', 'das', 'den'], answer: 'der' },
+            { level: 'A2', q: 'What does "die Umwelt schützen" mean?', hint: 'Important for our oceans!', options: ['To catch fish', 'To protect the environment', 'To sail a ship', 'To build a harbor'], answer: 'To protect the environment' },
+            { level: 'A2', q: 'Choose the comparative: Der Hai ist ___ als der Fisch.', hint: 'big -> bigger', options: ['groß', 'größer', 'am größten', 'großen'], answer: 'größer' },
+            { level: 'A2', q: 'Complete: Wenn es warm ist, ___ wir an den Strand.', hint: 'Word order after a subordinate clause', options: ['wir gehen', 'gehen wir', 'geht wir', 'wir geht'], answer: 'gehen wir' },
+            { level: 'A2', q: 'What is the opposite of "tief" (deep)?', hint: 'Water depth', options: ['flach', 'kalt', 'langsam', 'leise'], answer: 'flach' },
+            { level: 'A2', q: 'Complete the separable verb: Das Schiff ___ um 8 Uhr ___.', hint: 'abfahren (to depart)', options: ['fährt ... ab', 'ab ... fährt', 'fahre ... ab', 'fährst ... ab'], answer: 'fährt ... ab' }
+        ];
+
+        let currentQuestions = [];
+        let currentIndex = 0;
+        let score = 0;
+        let streak = 0;
+        let currentMode = 'MIX';
+        const totalPerRound = 8;
+
+        function showScreen(id) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+        }
+
+        function shuffle(arr) {
+            return [...arr].sort(() => Math.random() - 0.5);
+        }
+
+        function startGame(mode) {
+            currentMode = mode;
+            let pool = questions;
+            if (mode !== 'MIX') {
+                pool = questions.filter(q => q.level === mode);
+            }
+            currentQuestions = shuffle(pool).slice(0, Math.min(totalPerRound, pool.length));
+            currentIndex = 0;
+            score = 0;
+            streak = 0;
+
+            updateHUD();
+            showScreen('game-screen');
+            loadQuestion();
+        }
+
+        function updateHUD() {
+            document.getElementById('score').textContent = score;
+            document.getElementById('streak').textContent = streak;
+            document.getElementById('q-progress').textContent = `${Math.min(currentIndex + 1, currentQuestions.length)}/${currentQuestions.length}`;
+
+            const progressPct = (currentIndex / currentQuestions.length) * 100;
+            document.getElementById('track-fill').style.width = `${progressPct}%`;
+            document.getElementById('swimming-turtle').style.left = `${Math.min(progressPct, 88)}%`;
+        }
+
+        function loadQuestion() {
+            const q = currentQuestions[currentIndex];
+            const badge = document.getElementById('level-badge');
+            badge.textContent = `Level ${q.level}`;
+            badge.className = `badge ${q.level === 'A1' ? 'badge-a1' : 'badge-a2'}`;
+
+            document.getElementById('question-text').textContent = q.q;
+            document.getElementById('hint-text').textContent = q.hint;
+            document.getElementById('feedback').textContent = '';
+
+            const grid = document.getElementById('options-grid');
+            grid.innerHTML = '';
+
+            shuffle(q.options).forEach(opt => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.textContent = opt;
+                btn.onclick = () => selectAnswer(btn, opt, q.answer);
+                grid.appendChild(btn);
+            });
+
+            updateHUD();
+        }
+
+        function selectAnswer(btn, selected, correct) {
+            const buttons = document.querySelectorAll('.option-btn');
+            buttons.forEach(b => b.disabled = true);
+
+            const feedback = document.getElementById('feedback');
+
+            if (selected === correct) {
+                btn.classList.add('correct');
+                streak++;
+                const bonus = streak > 1 ? streak * 5 : 0;
+                score += 10 + bonus;
+                feedback.textContent = streak > 1
+                    ? `🌊 Super! +${10 + bonus} pts (Streak x${streak}!)`
+                    : `🐢 Richtig! Tobi swims forward!`;
+            } else {
+                btn.classList.add('wrong');
+                streak = 0;
+                buttons.forEach(b => {
+                    if (b.textContent === correct) b.classList.add('correct');
+                });
+                feedback.textContent = `🐚 Almost! Correct answer: "${correct}"`;
+            }
+
+            currentIndex++;
+            updateHUD();
+
+            setTimeout(() => {
+                if (currentIndex < currentQuestions.length) {
+                    loadQuestion();
+                } else {
+                    finishGame();
+                }
+            }, 1300);
+        }
+
+        function finishGame() {
+            document.getElementById('track-fill').style.width = '100%';
+            document.getElementById('swimming-turtle').style.left = '88%';
+            document.getElementById('result-title').textContent =
+                score >= 60 ? '🎉 Amazing Voyage! Turtle Island Reached!' : '🐢 Good Swim! Keep Practicing!';
+            document.getElementById('result-stats').innerHTML =
+                `Final Score: <strong>${score}</strong> points<br>Level Mode: <strong>${currentMode}</strong>`;
+            showScreen('result-screen');
+        }
+
+        function copyPrompt() {
+            const text = document.getElementById('copy-prompt').textContent;
+            navigator.clipboard.writeText(text).then(() => {
+                alert('Prompt copied to clipboard! 📋');
+            });
+        }
+    </script>
+</body>
+</html>
+Prompt to Copy
